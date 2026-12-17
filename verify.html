@@ -63,7 +63,7 @@
       // 获取当前页面的URI
       const currentURI = 'https://api.ranmc.cc/verify' + window.location.search;
       // 请求失败后的重试间隔
-      const RETRY_INTERVAL = 5000;
+      const RETRY_INTERVAL = 3000;
 
       // 发起验证请求，失败时重试，直到拿到有效返回
       function verify() {
