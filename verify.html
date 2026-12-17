@@ -75,15 +75,8 @@
           // 读取并返回响应内容
           return response.text();
         }).then(data => {
-          // 返回内容不是JSON时视为请求失败，继续重试
-          let result;
-          try {
-            result = JSON.parse(data);
-          } catch (error) {
-            throw new Error('返回内容格式错误');
-          }
-          // 将获取到的数据设置到h1元素中
-          contentElement.textContent = result.msg || result.message || data;
+          // 请求成功，将获取到的数据设置到h1元素中
+          contentElement.textContent = data;
         }).catch(() => {
           // 请求失败，稍后重试
           contentElement.textContent = '正在验证中，请稍后...';
