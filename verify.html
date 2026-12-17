@@ -62,21 +62,36 @@
       const contentElement = document.getElementById('result');
       // 获取当前页面的URI
       const currentURI = 'https://api.ranmc.cc/verify' + window.location.search;
-      // 使用fetch API发送GET请求
-      fetch(currentURI).then(response => {
-        // 确保响应是ok的
-        if (!response.ok) {
-          throw new Error('无法连接认证服务器，请联系管理员');
-        }
-        // 读取并返回响应内容
-        return response.text();
-      }).then(data => {
-        // 将获取到的数据设置到h1元素中
-        contentElement.textContent = data;
-      }).catch(error => {
-        // 如果发生错误，显示错误消息
-        contentElement.textContent = '发生错误:' + error;
-      });
+      // 请求失败后的重试间隔
+      const RETRY_INTERVAL = 5000;
+
+      // 发起验证请求，失败时重试，直到拿到有效返回
+      function verify() {
+        fetch(currentURI, { cache: 'no-store' }).then(response => {
+          // 确保响应是ok的
+          if (!response.ok) {
+            throw new Error('无法连接认证服务器');
+          }
+          // 读取并返回响应内容
+          return response.text();
+        }).then(data => {
+          // 返回内容不是JSON时视为请求失败，继续重试
+          let result;
+          try {
+            result = JSON.parse(data);
+          } catch (error) {
+            throw new Error('返回内容格式错误');
+          }
+          // 将获取到的数据设置到h1元素中
+          contentElement.textContent = result.msg || result.message || data;
+        }).catch(() => {
+          // 请求失败，稍后重试
+          contentElement.textContent = '正在验证中，请稍后...';
+          setTimeout(verify, RETRY_INTERVAL);
+        });
+      }
+
+      verify();
     });
 </script>
 <script type="text/javascript" src="constant/collect.js"></script>
